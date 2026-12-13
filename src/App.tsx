@@ -89,17 +89,6 @@ const initialProjects: Project[] = [
 ];
 
 const channels: Channel[] = ["Instagram", "TikTok", "LinkedIn", "YouTube"];
-const brandStorageKey = "studio.brands.v1";
-const projectStorageKey = "studio.projects.v1";
-
-function readStorage<T>(key: string, fallback: T): T {
-  try {
-    const stored = localStorage.getItem(key);
-    return stored ? (JSON.parse(stored) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 function makeId(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -121,17 +110,12 @@ function formatBytes(bytes?: number) {
 }
 
 function App() {
-  const [brands, setBrands] = useState<Brand[]>(() => readStorage(brandStorageKey, initialBrands));
-  const [projects, setProjects] = useState<Project[]>(() =>
-    readStorage(projectStorageKey, initialProjects),
-  );
+  const [brands, setBrands] = useState<Brand[]>(initialBrands);
+  const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [activeBrandId, setActiveBrandId] = useState("all");
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [modal, setModal] = useState<"brand" | "project" | null>(null);
   const [search, setSearch] = useState("");
-
-  useEffect(() => localStorage.setItem(brandStorageKey, JSON.stringify(brands)), [brands]);
-  useEffect(() => localStorage.setItem(projectStorageKey, JSON.stringify(projects)), [projects]);
 
   const selectedProject = projects.find((project) => project.id === selectedProjectId) ?? null;
   const visibleProjects = useMemo(() => {
@@ -237,7 +221,7 @@ function App() {
             <strong>{activeBrandId === "all" ? "All projects" : brands.find((brand) => brand.id === activeBrandId)?.name}</strong>
           </div>
           <div className="topbar-right">
-            <span className="demo-pill"><span /> Demo workspace</span>
+            <span className="demo-pill"><span /> Demo only · not for private content</span>
             <button className="help-button" aria-label="Help">?</button>
           </div>
         </header>
